@@ -4,12 +4,14 @@ import { ArrowDown, ArrowUpRight, Download } from "lucide-react";
 import { capabilities, career } from "@/data/editorial";
 import { profile } from "@/data/profile";
 import { EditorialIntro } from "@/components/motion/editorial-intro";
+import TextGenerateEffectDemo from "@/components/text-generate-effect-demo";
 import {
   ContactForm,
   CopyEmail,
 } from "@/components/sections/editorial-contact-form";
 import { isContactConfigured } from "@/lib/contact-config";
 import portrait from "../../../public/images/portrait.webp";
+import fullPortrait from "../../../public/images/full-portrait.webp";
 
 function SectionLabel({ number, label }: { number: string; label: string }) {
   return (
@@ -36,7 +38,6 @@ export function EditorialHero() {
         </div>
         <figure className="portrait-stage">
           <div className="portrait-field">
-            <span className="portrait-bracket" aria-hidden="true" />
             <Image
               src={portrait}
               alt="Portrait of Chamodya Bandara"
@@ -53,17 +54,9 @@ export function EditorialHero() {
         </figure>
         <div className="hero-editorial-copy">
           <h1 id="editorial-title">
-            <span>Chamodya</span>
-            <span>Bandara</span>
+            <span>Chamodya</span> <span>Bandara</span>
           </h1>
-          <p className="hero-editorial-lede">
-            Building reliable systems, scalable applications, and thoughtful
-            digital experiences.
-          </p>
-          <p className="hero-editorial-description">
-            I work across enterprise software, backend architecture, and modern
-            frontend development using Laravel, Next.js, and React.
-          </p>
+          <TextGenerateEffectDemo />
           <div className="hero-editorial-actions">
             <a className="editorial-button solid" href="#experience">
               View experience <ArrowDown aria-hidden="true" size={17} />
@@ -97,16 +90,15 @@ export function EditorialAbout() {
       <div className="editorial-about-grid">
         <figure className="about-editorial-portrait">
           <Image
-            src={portrait}
-            alt="Chamodya Bandara in his university hiking club polo"
+            src={fullPortrait}
+            alt="Chamodya Bandara standing in a gray suit"
             fill
-            sizes="(max-width: 560px) 80vw, 310px"
+            sizes="(max-width: 390px) 64vw, (max-width: 680px) 250px, min(28vw, 335px)"
           />
         </figure>
         <div className="editorial-about-copy" data-reveal>
           <h2 id="editorial-about" data-reveal-item>
-            Engineering reliable systems.
-            <br />
+            Engineering reliable systems. <br />
             <em>Designing meaningful experiences.</em>
           </h2>
           <div className="editorial-about-body" data-reveal-item>
@@ -146,8 +138,8 @@ export function EditorialStatement() {
       <div className="editorial-shell statement-inner">
         <SectionLabel number="02" label="Statement" />
         <h2 id="statement-title" data-reveal>
-          <span data-reveal-item>I build</span>
-          <span data-reveal-item>systems</span>
+          <span data-reveal-item>I build</span>{" "}
+          <span data-reveal-item>systems</span>{" "}
           <span data-reveal-item>that scale.</span>
         </h2>
         <div className="statement-art" aria-hidden="true">
@@ -303,8 +295,8 @@ export function EditorialContact({
               id="editorial-contact-title"
               data-reveal
             >
-              <span data-reveal-item>Let’s build</span>
-              <span data-reveal-item>something</span>
+              <span data-reveal-item>Let’s build</span>{" "}
+              <span data-reveal-item>something</span>{" "}
               <span data-reveal-item>great.</span>
             </Heading>
             <ContactForm

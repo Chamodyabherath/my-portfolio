@@ -214,7 +214,7 @@
   font-weight: 650;
   line-height: 0.79;
   text-transform: uppercase;
-  letter-spacing: -0.086em;
+  letter-spacing: -0.045em;
   margin: 0 0 clamp(24px, 3vw, 43px) -0.045em;
   width: max-content;
 }
@@ -232,17 +232,39 @@
     transform: translateY(15px);
   }
 }
-.hero-editorial-lede {
-  max-width: 29ch;
-  font-size: clamp(1.14rem, 1.8vw, 1.55rem);
-  font-weight: 520;
-  line-height: 1.28;
-  letter-spacing: -0.025em;
+@media (prefers-reduced-motion: no-preference) {
+  .hero-editorial-actions .editorial-button:not(.solid) {
+    position: relative;
+  }
+
+  .hero-editorial-actions
+    .editorial-button:not(.solid):is(:hover, :focus-visible)::before {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 18px;
+    height: 2px;
+    background: var(--accent);
+    content: "";
+    pointer-events: none;
+    offset-path: inset(0 round 1px);
+    animation: editorial-border-pass 1.6s ease-in-out both;
+  }
 }
-.hero-editorial-description {
-  max-width: 44ch;
-  margin-top: 10px;
-  color: var(--muted);
+
+@keyframes editorial-border-pass {
+  from {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  12%,
+  85% {
+    opacity: 1;
+  }
+  to {
+    offset-distance: 100%;
+    opacity: 0;
+  }
 }
 .hero-editorial-actions {
   display: flex;
@@ -327,54 +349,12 @@
 }
 .portrait-field {
   position: relative;
-  isolation: isolate;
   overflow: clip;
-  background-color: #232923;
-  background-image: linear-gradient(150deg, #20251e 10%, #3f483b 65%, #252b24);
-  border: 1px solid rgb(217 230 204 / 18%);
-}
-.portrait-field::before,
-.portrait-field::after {
-  position: absolute;
-  inset: 0;
-  content: "";
-  pointer-events: none;
-}
-.portrait-field::before {
-  background: repeating-linear-gradient(
-    90deg,
-    transparent 0 24.85%,
-    rgb(223 230 214 / 12%) 24.9% 25%,
-    transparent 25.05%
-  );
-}
-.portrait-field::after {
-  z-index: 1;
-  background: linear-gradient(0deg, rgb(17 19 16 / 43%), transparent 32%);
 }
 .portrait-field img {
   object-fit: contain;
   object-position: 55% bottom;
-  transform: translateY(5%) scale(1.04);
-  transform-origin: center bottom;
   filter: saturate(0.73);
-  transition: transform 0.65s cubic-bezier(0.18, 0.65, 0.3, 1);
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .portrait-field:hover img {
-    transform: translate(3px, 5%) scale(1.065);
-  }
-}
-.portrait-bracket {
-  position: absolute;
-  z-index: 2;
-  top: 15px;
-  right: 15px;
-  width: 20px;
-  height: 20px;
-  border-top: 1px solid #e2e8cd;
-  border-right: 1px solid #e2e8cd;
-  opacity: 0.65;
 }
 .portrait-stage figcaption {
   display: flex;
@@ -442,27 +422,26 @@
 .editorial-about-grid {
   display: grid;
   grid-template-columns: minmax(160px, 0.68fr) minmax(0, 1.72fr);
-  align-items: end;
   gap: clamp(32px, 6vw, 110px);
   margin-top: 22px;
 }
 .about-editorial-portrait {
   position: relative;
   width: min(100%, 335px);
-  aspect-ratio: 1 / 1.05;
   background-color: #333931;
   overflow: clip;
 }
 .about-editorial-portrait img {
   object-fit: cover;
-  object-position: center 23%;
+  object-position: center bottom;
   filter: grayscale(0.8) brightness(0.95) contrast(1.05);
 }
 .editorial-about-copy h2 {
   font-size: clamp(2rem, 5.7vw, 5.55rem);
   font-weight: 560;
   line-height: 1;
-  letter-spacing: -0.063em;
+  letter-spacing: -0.025em;
+  word-spacing: 0.035em;
 }
 .editorial-about-copy h2 em {
   color: var(--accent);
@@ -501,7 +480,8 @@
   font-size: clamp(3rem, 12.2vw, 12.4rem);
   font-weight: 650;
   line-height: 0.82;
-  letter-spacing: -0.084em;
+  letter-spacing: -0.045em;
+  word-spacing: 0.035em;
 }
 .editorial-statement h2 span {
   display: block;
@@ -551,7 +531,8 @@
   font-weight: 640;
   text-transform: uppercase;
   line-height: 0.9;
-  letter-spacing: -0.077em;
+  letter-spacing: -0.035em;
+  word-spacing: 0.035em;
   text-wrap: balance;
 }
 .editorial-timeline {
@@ -592,7 +573,8 @@
   font-size: clamp(1.4rem, 2.8vw, 2.7rem);
   font-weight: 560;
   line-height: 1.09;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.01em;
+  word-spacing: 0.035em;
 }
 .career-copy > p:not(:first-child) {
   max-width: 63ch;
@@ -875,9 +857,7 @@
     height: clamp(235px, 66vw, 365px);
   }
   .portrait-field img {
-    object-fit: contain;
-    object-position: 63% bottom;
-    transform: translateY(8%) scale(1.12);
+    object-position: center bottom;
   }
   .portrait-stage figcaption {
     justify-content: start;
@@ -894,10 +874,6 @@
     font-size: clamp(2.7rem, 14.6vw, 4.65rem);
     margin-bottom: 16px;
     line-height: 0.84;
-  }
-  .hero-editorial-description {
-    font-size: 0.94rem;
-    margin-top: 7px;
   }
   .hero-editorial-actions {
     gap: 7px;
@@ -931,6 +907,7 @@
   }
   .about-editorial-portrait {
     width: min(64vw, 250px);
+    aspect-ratio: 4 / 5;
   }
   .editorial-statement h2 {
     font-size: clamp(2.9rem, 13vw, 5.6rem);

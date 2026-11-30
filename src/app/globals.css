@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 :root {
   color-scheme: dark;
   --background: #0b0f14;
@@ -50,6 +52,7 @@ html {
   scroll-padding-top: calc(var(--header-height) + 22px);
 }
 body {
+  isolation: isolate;
   display: flex;
   min-height: 100vh;
   flex-direction: column;

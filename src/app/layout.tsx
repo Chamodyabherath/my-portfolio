@@ -4,7 +4,7 @@ import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { Footer } from "@/components/layout/frame";
 import { Navigation } from "@/components/layout/navigation";
-import { CursorRing } from "@/components/motion/cursor-ring";
+import { DotDistortionShader } from "@/components/motion/dot-distortion-shader";
 import { indexable, siteUrl } from "@/lib/metadata";
 import { profile } from "@/data/profile";
 import "./globals.css";
@@ -49,6 +49,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
+        <DotDistortionShader className="fixed -z-[1]" />
         <a className="skip-link" href="#main">
           Skip to content
         </a>
@@ -57,7 +58,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           {children}
         </main>
         <Footer />
-        <CursorRing />
       </body>
     </html>
   );
