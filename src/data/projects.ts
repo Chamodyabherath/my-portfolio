@@ -53,6 +53,69 @@ export const projects: readonly Project[] = [
     ],
   },
   {
+    slug: "parcelroute-courier-operations",
+    title: "ParcelRoute Courier Operations",
+    category: "Full-stack logistics",
+    status: "Courier operations",
+    kind: "enterprise",
+    overview:
+      "A Sri Lankan courier operations workspace for branch staff, delivery riders, and merchant partners, from order intake through delivery and cash collection.",
+    problem:
+      "Courier teams need to know which branch or rider has a parcel, what handoff comes next, and whether cash has been collected. Merchant partners also need a way to submit orders and see their progress.",
+    contribution:
+      "Developed shipment intake, inter-branch manifests, mobile rider workflows, and a partner portal and API for creating and tracking orders.",
+    technologies: [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Supabase Auth",
+      "PostgreSQL",
+      "REST APIs",
+      "Playwright",
+    ],
+    diagram: {
+      title: "Parcel custody and delivery",
+      steps: [
+        { title: "Intake", detail: "Branch form, portal, or API" },
+        { title: "Transfer", detail: "Manifest and per-shipment receipt" },
+        { title: "Delivery", detail: "Rider dispatch and COD confirmation" },
+      ],
+      caption:
+        "A cross-branch parcel enters through a branch or partner, moves on a manifest, and becomes eligible for rider assignment after the serving branch records receipt.",
+    },
+    sections: [
+      {
+        title: "Workspaces and architecture",
+        text: "The Next.js application has an operations workspace for administrators, branch staff, and riders, plus a separate merchant partner portal. The browser-local uses fictional records across Colombo, Jaffna, and Kandy. The Supabase-backed partner workflows use server routes, Supabase Auth, and PostgreSQL for company memberships and shipment records.",
+      },
+      {
+        title: "Shipment intake and routing",
+        text: "Staff enter recipient details, parcel contents, piece count, and payment type. Delivery areas resolve to a serving branch, and active service-area mappings determine the destination. Orders support prepaid and cash-on-delivery (COD) shipments. The order screens provide searchable queues, status filters, and a history of each handoff.",
+      },
+      {
+        title: "Inter-branch transfers",
+        text: "Branch staff group eligible orders with the same origin and destination into a draft manifest, then confirm when the parcels leave. The receiving branch confirms individual shipments, can partially receive a manifest, and can flag missing shipments for later receipt. A parcel becomes eligible for rider assignment once the serving branch records custody.",
+      },
+      {
+        title: "Rider dispatch and cash collection",
+        text: "Branch staff choose an available rider based on service-area coverage and separately confirm the physical handoff. Riders use a mobile delivery queue to confirm delivery and the full COD amount, or record a failed attempt with a reason. Staff can prepare a retry after the parcel returns to the branch. The timeline records attempts, handoffs, and collections.",
+      },
+      {
+        title: "Partner portal and order API",
+        text: "Administrators can onboard a partner company and invite or disable members. Partners can create shipments, search by tracking number or reference, follow delivery status, and review recorded COD collections. Integrations use scoped, revocable test API keys to create orders and look up status. Repeating a request with the same partner order reference and shipment details returns the original tracking number.",
+      },
+      {
+        title: "Workflow consistency",
+        text: "The browser and server-backed partner workflow share the rules for branch custody, rider assignment, and delivery status changes. Server-side partner shipment updates persist order changes and manifest changes together in a database transaction. The partner routes limit access to each company’s own shipments.",
+      },
+      {
+        title: "Testing and validation",
+        text: "The repository includes Playwright scenarios for a Jaffna-to-Colombo COD delivery, bulk manifests, partial receipts, rider reassignment, and mobile navigation. It also covers partner onboarding, order isolation, and API key permissions. Rule-level tests check that repeated or unauthorized updates do not duplicate receipts, delivery attempts, or cash collections.",
+      },
+    ],
+  },
+  {
     slug: "vindixshee-web-store",
     title: "Vindixshee Web Store",
     category: "Full-stack e-commerce",
