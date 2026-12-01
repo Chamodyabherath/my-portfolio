@@ -45,6 +45,14 @@ const fields = [
 ] as const;
 
 const noopSubscribe = () => () => {};
+const netlifyFormName = "portfolio-contact";
+const emptyValues = {
+  company: "",
+  name: "",
+  email: "",
+  subject: "",
+  message: "",
+};
 
 function useBrowserReady() {
   return useSyncExternalStore(
@@ -101,24 +109,47 @@ export function CopyEmail({ email }: { email: string }) {
 
 export function ContactForm({
   email,
-  configured,
+  delivery,
 }: {
   email: string;
-  configured: boolean;
+  delivery: "netlify" | "server" | "draft";
 }) {
   const [status, action, pending] = useActionState(sendPortfolioMessage, {
     state: "idle" as const,
     message: "",
   });
-  const [values, setValues] = useState({
-    company: "",
-    name: "",
-    email: "",
-    subject: "",
-    message: "",
-  });
+  const [values, setValues] = useState(emptyValues);
   const [draftReady, setDraftReady] = useState(false);
+  const [netlifyStatus, setNetlifyStatus] = useState<
+    "idle" | "sending" | "sent" | "error"
+  >("idle");
   const ready = useBrowserReady();
+  const netlify = delivery === "netlify";
+  const draft = delivery === "draft";
+  const sending = pending || netlifyStatus === "sending";
+
+  async function sendToNetlify(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (sending) return;
+
+    const body = new URLSearchParams();
+    for (const [name, value] of new FormData(event.currentTarget)) {
+      if (typeof value === "string") body.set(name, value);
+    }
+
+    setNetlifyStatus("sending");
+    try {
+      const response = await fetch("/", { method: "POST", body });
+      if (!response.ok) {
+        setNetlifyStatus("error");
+        return;
+      }
+      setValues(emptyValues);
+      setNetlifyStatus("sent");
+    } catch {
+      setNetlifyStatus("error");
+    }
+  }
 
   function compose(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -134,7 +165,7 @@ export function ContactForm({
     window.location.assign(draft);
   }
 
-  if (!configured && !ready) {
+  if (delivery !== "server" && !ready) {
     return (
       <p className="form-note">
         Use the email address above to compose your message.
@@ -142,13 +173,29 @@ export function ContactForm({
     );
   }
 
+  let feedback = status.message;
+  if (draft) {
+    feedback = draftReady
+      ? "If a draft did not open, use the email address above."
+      : "";
+  }
+  if (netlifyStatus === "sent") feedback = "Message submitted.";
+  if (netlifyStatus === "error") {
+    feedback =
+      "Your message could not be sent. Try again or use the email address above.";
+  }
+
   return (
     <form
       className="editorial-form"
-      action={configured ? action : undefined}
-      onSubmit={configured ? undefined : compose}
+      action={delivery === "server" ? action : undefined}
+      method={netlify ? "post" : undefined}
+      onSubmit={netlify ? sendToNetlify : draft ? compose : undefined}
     >
-      {!configured && (
+      {netlify && (
+        <input type="hidden" name="form-name" value={netlifyFormName} />
+      )}
+      {draft && (
         <p className="form-note" id="contact-form-mode">
           Online sending hasn’t been configured. This form opens a draft in your
           email app.
@@ -166,6 +213,7 @@ export function ContactForm({
               required={key !== "company"}
               maxLength={max}
               value={values[key]}
+              readOnly={netlifyStatus === "sending"}
               onChange={(event) =>
                 setValues({ ...values, [key]: event.target.value })
               }
@@ -181,6 +229,7 @@ export function ContactForm({
             rows={4}
             maxLength={1500}
             value={values.message}
+            readOnly={netlifyStatus === "sending"}
             onChange={(event) =>
               setValues({ ...values, message: event.target.value })
             }
@@ -193,26 +242,22 @@ export function ContactForm({
         <button
           type="submit"
           className="editorial-button solid contact-submit"
-          disabled={pending}
-          aria-describedby={configured ? undefined : "contact-form-mode"}
+          disabled={sending}
+          aria-describedby={draft ? "contact-form-mode" : undefined}
         >
-          {pending
-            ? "Sending…"
-            : configured
-              ? "Send message"
-              : "Open email draft"}{" "}
+          {sending ? "Sending…" : draft ? "Open email draft" : "Send message"}{" "}
           <ArrowUpRight size={17} aria-hidden="true" />
         </button>
       </div>
       <p
-        role={status.state === "error" ? "alert" : "status"}
+        role={
+          status.state === "error" || netlifyStatus === "error"
+            ? "alert"
+            : "status"
+        }
         className="contact-status"
       >
-        {configured
-          ? status.message
-          : draftReady
-            ? "If a draft did not open, use the email address above."
-            : ""}
+        {feedback}
       </p>
     </form>
   );

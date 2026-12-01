@@ -254,6 +254,7 @@ export function EditorialContact({
   standalone?: boolean;
 }) {
   const Heading = standalone ? "h1" : "h2";
+  const useNetlifyForms = process.env.SITE_CONTACT_PROVIDER === "netlify";
   return (
     <section
       className="editorial-contact"
@@ -301,7 +302,13 @@ export function EditorialContact({
             </Heading>
             <ContactForm
               email={profile.email}
-              configured={isContactConfigured()}
+              delivery={
+                useNetlifyForms
+                  ? "netlify"
+                  : isContactConfigured()
+                    ? "server"
+                    : "draft"
+              }
             />
           </div>
         </div>
